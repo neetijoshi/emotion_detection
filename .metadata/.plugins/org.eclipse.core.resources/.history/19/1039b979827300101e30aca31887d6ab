@@ -1,0 +1,46 @@
+package com.emotionDetection;
+
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import java.io.*;
+import java.sql.*;
+import java.util.*;
+
+public class TextEmotionServlet extends HttpServlet {
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String input = request.getParameter("text");
+        Map<String, Double> emotionScores = new HashMap<>();
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/emotiondb", "root", "password");
+
+            String[] words = input.toLowerCase().split("\\s+");
+            for (String word : words) {
+                PreparedStatement ps = conn.prepareStatement(
+                        "SELECT e.name, k.weight FROM keywords k JOIN emotions e ON k.emotion_id = e.id WHERE k.keyword = ?");
+                ps.setString(1, word);
+                ResultSet rs = ps.executeQuery();
+
+                while (rs.next()) {
+                    String emotion = rs.getString("name");
+                    double weight = rs.getDouble("weight");
+                    emotionScores.put(emotion, emotionScores.getOrDefault(emotion, 0.0) + weight);
+                }
+            }
+
+            String topEmotion = emotionScores.entrySet().stream()
+                    .max(Map.Entry.comparingByValue())
+                    .map(Map.Entry::getKey).orElse("Neutral");
+
+            request.setAttribute("emotion", topEmotion);
+            request.getRequestDispatcher("result.jsp").forward(request, response);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

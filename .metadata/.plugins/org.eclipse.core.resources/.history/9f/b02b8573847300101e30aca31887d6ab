@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emotion Detection</title>
+</head>
+<body>
+    <h2>Welcome to Emotion Detection</h2>
+    <form action="TextEmotionServlet" method="post">
+        <textarea name="text" rows="5" cols="50" placeholder="Enter your text here"></textarea><br>
+        <input type="submit" value="Detect Emotion">
+    </form>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<html>
+<head>
+    <title>Emotion Result</title>
+</head>
+<body>
+    <h2>Detected Emotion:</h2>
+    <p>${emotion}</p>
+    <a href="index.jsp">Try Again</a>
+</body>
+</html>
